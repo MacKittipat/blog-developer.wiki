@@ -1,1 +1,1 @@
-* PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+* [PKIX path building failed](https://github.com/MacKittipat/blog-developer/wiki/PKIX-path-building-failed)
