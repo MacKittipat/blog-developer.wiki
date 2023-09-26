@@ -86,3 +86,33 @@ sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61) ~[tomcat-embed-core-9.0.73.jar:9.0.73]
 	at java.base/java.lang.Thread.run(Thread.java:829) ~[na:na]
 ```
+
+1. Download SSL certificate from `https://xxxxxx` using Google Chrome, The file will be in `.cer` format
+2. Convert `.cer` to `.p12`
+```
+openssl x509 -in xxxxxx.cer -out xxxxxx.pem
+keytool -import -keystore xxxxxx.p12 -alias urca -file xxxxxx.pem -trustcacerts
+```
+3. Copy `xxxxxx.p12` to resources folder of Spring Boot project
+4. Create new RestTemplate bean
+```
+  @Bean
+  public RestTemplate restTemplateWithTrustStore(RestTemplateBuilder builder)
+      throws IOException, CertificateException, NoSuchAlgorithmException, KeyStoreException,
+          KeyManagementException {
+    SSLContext sslContext =
+        new SSLContextBuilder()
+            .loadTrustMaterial(
+                new URL(
+                    "classpath:xxxxxx.p12"),
+                "KEYSTORE_PASS".toCharArray())
+            .build();
+    SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(sslContext);
+
+    HttpClient httpClient = HttpClients.custom().setSSLSocketFactory(socketFactory).build();
+
+    return builder
+        .requestFactory(() -> new HttpComponentsClientHttpRequestFactory(httpClient))
+        .build();
+  }
+```
