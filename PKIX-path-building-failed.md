@@ -116,3 +116,6 @@ keytool -import -keystore xxxxxx.p12 -alias urca -file xxxxxx.pem -trustcacerts
         .build();
   }
 ```
+
+### Reference 
+* https://hellokoding.com/resttemplate-and-java-truststore-in-spring-boot/
